@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta name="eit-site" content="1">
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EIT · Mô hình 3D</title>
+<link rel="stylesheet" href="ui/view3d/view3d.css">
+</head>
+<body>
+<div class="login" id="login" hidden>
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <div class="brand"><div class="logo">EIT</div>Construction Control</div>
+    <h2>Đăng nhập</h2>
+    <label>Tên đăng nhập<input id="lgUser" name="username" autocomplete="username" required></label>
+    <label>Mật khẩu<input id="lgPass" name="password" type="password" autocomplete="current-password" required></label>
+    <button type="submit" id="lgBtn">Đăng nhập</button>
+    <div class="small" id="lgMsg"></div>
+    <p class="small muted">Dữ liệu được mã hoá; chỉ tài khoản được cấp quyền mới mở được. Trang không lưu mật khẩu.</p>
+  </form>
+</div>
+<div class="app">
+  <aside class="nav">
+    <div class="brand"><div class="logo">EIT</div>Construction Control</div>
+    <div class="proj"><span class="muted small">Dự án</span><b id="projCode">—</b><span class="muted small" id="projName"></span></div>
+    <div class="grp">Theo dõi</div>
+    <a class="off"><span class="dot"></span>Tổng quan</a>
+    <a class="off"><span class="dot"></span>Progress</a>
+    <a class="on"><span class="dot"></span>Mô hình 3D</a>
+    <a class="off"><span class="dot"></span>Manpower</a>
+    <div class="grp">Cung ứng &amp; hồ sơ</div>
+    <a class="off"><span class="dot"></span>Materials</a>
+    <a class="off"><span class="dot"></span>Drawings</a>
+    <div class="grp">Hoàn thành</div>
+    <a class="off"><span class="dot"></span>MC (ITR / DAC)</a>
+    <a class="off"><span class="dot"></span>Punch list</a>
+    <a class="off"><span class="dot"></span>Payment</a>
+    <button class="logout small" id="logout" hidden>Đăng xuất</button>
+  </aside>
+
+  <main>
+    <header class="head">
+      <div><div class="small muted" id="crumb">— › Mô hình 3D</div><h1>Mô hình 3D</h1></div>
+      <div class="head-r">
+        <div class="seg" id="platSeg"></div>
+        <label class="cut">Ngày cắt <input type="date" id="cut"></label>
+      </div>
+    </header>
+
+    <section class="strip" id="kpis"></section>
+
+    <section class="work">
+      <div class="viewer" id="viewer">
+        <canvas id="cv"></canvas>
+        <div class="tb tb-top">
+          <div class="tgrp" id="views">
+            <button data-v="fit" title="Toàn bộ (Home)">Toàn bộ</button><button data-v="iso">3D</button><button data-v="top">Trên</button><button data-v="front">Trước</button><button data-v="side">Bên</button>
+          </div>
+          <div class="tgrp" id="layers"></div>
+        </div>
+        <div class="tb tb-deck" id="decks"></div>
+        <div class="load" id="load"><div class="load-bar"><i id="loadBar"></i></div><span id="loadTxt">Đang tải…</span></div>
+        <div class="chg small" id="chg" hidden></div>
+      </div>
+
+      <div class="player" id="player">
+        <div class="pl-row">
+          <button class="pl-play" id="plPlay" title="Phát / dừng (Space)">▶</button>
+          <button class="pl-btn" id="plPrev" title="Lùi một bước">◀</button>
+          <button class="pl-btn" id="plNext" title="Tiến một bước">▶|</button>
+          <div class="pl-label"><b id="plLabel">—</b><span class="small muted" id="plSub"></span></div>
+          <div class="seg seg-s" id="plMode"><button data-m="week" class="on">Tuần</button><button data-m="day">Ngày</button></div>
+          <div class="seg seg-s" id="plSpeed"><button data-s="1" class="on">1x</button><button data-s="2">2x</button><button data-s="4">4x</button></div>
+          <label class="pl-only small"><input type="checkbox" id="plOnly"> Chỉ hiện thay đổi</label>
+        </div>
+        <div class="pl-track">
+          <svg id="plHist" preserveAspectRatio="none"></svg>
+          <input type="range" id="plSlider" min="0" max="0" value="0">
+          <div class="pl-ticks small muted" id="plTicks"></div>
+        </div>
+        <div class="pl-leg small muted"><span><i style="background:var(--fabc)"></i>Bước chế tạo / sơn</span><span><i style="background:var(--b600)"></i>Bước lắp đặt</span><span>· cột = số bước xong trong kỳ · bấm cột để đến kỳ đó</span></div>
+      </div>
+
+      <div class="side">
+        <div class="hint small muted">Kéo: xoay · Chuột phải / Shift: di chuyển · Lăn: zoom · Bấm: chọn · Bấm đúp: lấy nét · Space: phát 4D</div>
+        <div class="box find">
+          <input id="find" placeholder="Tìm tag (vd ECGSDD2B-ES-0001)" autocomplete="off">
+          <div id="findMsg" class="small muted"></div>
+        </div>
+        <div class="box" id="selBox" hidden></div>
+        <div class="box">
+          <h3>Trạng thái support <span class="small muted" id="legNote"></span></h3>
+          <div id="legend"></div>
+          <button class="link small" id="legAll" hidden>Hiện tất cả trạng thái</button>
+        </div>
+        <div class="box">
+          <h3>Theo deck</h3>
+          <table class="tbl" id="byDeck"></table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <a class="off"><span>⌂</span>Tổng quan</a>
+    <a class="off"><span>📈</span>Progress</a>
+    <a class="on"><span>◇</span>3D</a>
+    <a class="off"><span>⬡</span>Materials</a>
+    <a class="off"><span>☰</span>Thêm</a>
+  </nav>
+</div>
+<script type="module" src="ui/view3d/view3d.js"></script>
+</body>
+</html>
